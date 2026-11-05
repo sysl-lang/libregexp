@@ -17,13 +17,13 @@
 
 package {
   name    = "libregexp"
-  version = "0.1.4"
+  version = "0.1.5"
 
   // **The compiler this was written against**, which is a fact rather than a reconstruction:
   // nothing here has been built with an older release. What it certainly needs is `isize`, a
   // `c const` reading `offsetof` out of a vendored header in the same directory, a `**u8`
   // parameter -- the capture array libregexp writes -- and `sysl.raw`, which came with 0.6.0.
-  sysl = "0.6.0"
+  sysl = "0.9.0"
 }
 
 // **`heap`, and nothing else.**

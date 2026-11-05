@@ -95,10 +95,10 @@ named_groups_mixed_with_unnamed()
     val gs = r.named_groups()
 
     assert_eq(gs.len(), usize(2), "two of the three groups have names")
-    assert_eq(gs.at(0).name, "a")
-    assert_eq(gs.at(0).number, usize(1))
-    assert_eq(gs.at(1).name, "b")
-    assert_eq(gs.at(1).number, usize(3), "the unnamed group still took number 2")
+    assert_eq(gs[0].name, "a")
+    assert_eq(gs[0].number, usize(1))
+    assert_eq(gs[1].name, "b")
+    assert_eq(gs[1].number, usize(3), "the unnamed group still took number 2")
 
 @test("a pattern with no named groups has none, rather than a block of empty ones")
 no_named_groups()
@@ -131,7 +131,7 @@ flags_change_the_match()
     val lines = re("^\\w+", "gm").find_all("one\ntwo").expect("ran")
 
     assert_eq(lines.len(), usize(2), "m makes ^ match after a line break")
-    assert_eq(lines.at(1).start(), usize(4))
+    assert_eq(lines[1].start(), usize(4))
     assert_eq(re("^\\w+", "g").find_all("one\ntwo").expect("ran").len(), usize(1))
 
     assert_eq(ok(re("a.b", "s").find("a\nb")).text(), "a\nb", "s makes . match a line break")
@@ -164,17 +164,17 @@ the_dollar_walk_terminates()
     val ms = re("$", "g").find_all("abc").expect("ran")
 
     assert_eq(ms.len(), usize(1))
-    assert_eq(ms.at(0).span(0).unwrap(), (usize(3), usize(3)))
+    assert_eq(ms[0].span(0).unwrap(), (usize(3), usize(3)))
 
 @test("a pattern that can match nothing finds the four matches node finds in baaac")
 the_empty_match_advance_rule()
     val ms = re("a*", "g").find_all("baaac").expect("ran")
 
     assert_eq(ms.len(), usize(4))
-    assert_eq(ms.at(0).span(0).unwrap(), (usize(0), usize(0)))
-    assert_eq(ms.at(1).span(0).unwrap(), (usize(1), usize(4)))
-    assert_eq(ms.at(2).span(0).unwrap(), (usize(4), usize(4)))
-    assert_eq(ms.at(3).span(0).unwrap(), (usize(5), usize(5)))
+    assert_eq(ms[0].span(0).unwrap(), (usize(0), usize(0)))
+    assert_eq(ms[1].span(0).unwrap(), (usize(1), usize(4)))
+    assert_eq(ms[2].span(0).unwrap(), (usize(4), usize(4)))
+    assert_eq(ms[3].span(0).unwrap(), (usize(5), usize(5)))
 
 @test("an empty pattern and an empty subject are each legal, and neither is a null pointer")
 the_empty_cases()
@@ -199,7 +199,7 @@ the_empty_pattern_walk()
     val ms = re("", "g").find_all("abc").expect("ran")
 
     assert_eq(ms.len(), usize(4))
-    assert_eq(ms.at(3).start(), usize(3))
+    assert_eq(ms[3].start(), usize(3))
 
 // -- Unicode -----------------------------------------------------------------------------------
 
@@ -232,7 +232,7 @@ a_dot_under_u_and_without_it()
     val with_u = re(".", "gu").find_all("😀").expect("ran")
 
     assert_eq(with_u.len(), usize(1))
-    assert_eq(with_u.at(0).span(0).unwrap(), (usize(0), usize(4)))
+    assert_eq(with_u[0].span(0).unwrap(), (usize(0), usize(4)))
 
     // Without `u` it finds two -- one per surrogate. Neither half is a position a UTF-8 string has,
     // so each span is rounded outward to the whole character and the walk then steps past it. What
@@ -241,15 +241,15 @@ a_dot_under_u_and_without_it()
     val without = re(".", "g").find_all("😀").expect("ran")
 
     assert_eq(without.len(), usize(1))
-    assert_eq(without.at(0).span(0).unwrap(), (usize(0), usize(4)))
+    assert_eq(without[0].span(0).unwrap(), (usize(0), usize(4)))
 
 @test("a property escape is available under u and selects letters across scripts")
 property_escapes()
     val ms = re("\\p{L}+", "gu").find_all("ab1цд2").expect("ran")
 
     assert_eq(ms.len(), usize(2))
-    assert_eq(ms.at(0).text(), "ab")
-    assert_eq(ms.at(1).span(0).unwrap(), (usize(3), usize(7)), "цд is two 2-byte characters")
+    assert_eq(ms[0].text(), "ab")
+    assert_eq(ms[1].span(0).unwrap(), (usize(3), usize(7)), "цд is two 2-byte characters")
     // **Without `u` it is not a property escape at all**, and node agrees: `\p` is an identity
     // escape there, so the pattern is the literal text `p{L}`. It compiles and matches nothing a
     // letter would -- the silent case, which is why the assertion is about what it matches rather
@@ -273,8 +273,8 @@ word_class_over_astral()
     val ms = re("\\w+", "gu").find_all("a😀b").expect("ran")
 
     assert_eq(ms.len(), usize(2))
-    assert_eq(ms.at(0).span(0).unwrap(), (usize(0), usize(1)))
-    assert_eq(ms.at(1).span(0).unwrap(), (usize(5), usize(6)))
+    assert_eq(ms[0].span(0).unwrap(), (usize(0), usize(1)))
+    assert_eq(ms[1].span(0).unwrap(), (usize(5), usize(6)))
 
 @test("the v flag compiles set notation, which u alone refuses")
 the_v_flag()
@@ -370,7 +370,7 @@ finding()
     val ms = re("\\d+", "g").find_all("a1bb22ccc333").expect("ran")
 
     assert_eq(ms.len(), usize(3))
-    assert_eq(ms.at(2).span(0).unwrap(), (usize(9), usize(12)))
+    assert_eq(ms[2].span(0).unwrap(), (usize(9), usize(12)))
 
     // `^` still speaks about the whole subject even when the search starts past it, which is what
     // separates a starting offset from a shortened string.
@@ -382,14 +382,14 @@ splitting()
     val parts = re(",", "").split("a,b,,c").expect("ran")
 
     assert_eq(parts.len(), usize(4))
-    assert_eq(parts.at(0), "a")
-    assert_eq(parts.at(2), "", "two commas leave an empty piece between them")
-    assert_eq(parts.at(3), "c")
+    assert_eq(parts[0], "a")
+    assert_eq(parts[2], "", "two commas leave an empty piece between them")
+    assert_eq(parts[3], "c")
 
     val trimmed = re("\\s*,\\s*", "").split("a , b,c").expect("ran")
 
     assert_eq(trimmed.len(), usize(3))
-    assert_eq(trimmed.at(1), "b")
+    assert_eq(trimmed[1], "b")
 
 @test("replace touches the first match and replace_all every one")
 replacing()
