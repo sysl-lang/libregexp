@@ -512,9 +512,9 @@ struct Regex
         // nothing is read through it.
         val pad: []u8 = [u8(0); 1]
 
-        val base: *u8 =
+        val base: *const u8 =
             if n == 0 then
-                as_mut_ptr(pad)
+                as_ptr(pad)
             elif subj.ascii then
                 as_ptr(src.bytes)
             else

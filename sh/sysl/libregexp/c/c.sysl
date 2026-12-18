@@ -89,23 +89,23 @@ end Budget
 //
 // This is `glue.c`'s wrapper rather than `lre_compile` itself, so that the budget records the stack
 // it is being entered from before the parser starts to recurse.
-extern "sysl_lre_compile" compile(plen: *i32, error_msg: *u8, error_msg_size: i32, buf: *u8, buf_len: usize, re_flags: i32, b: *Budget) -> *u8
+extern "sysl_lre_compile" compile(plen: *i32, error_msg: *u8, error_msg_size: i32, buf: *const u8, buf_len: usize, re_flags: i32, b: *Budget) -> *u8
 
 // How many capture slots to allocate: `2 * capture_count` for the groups plus the pattern's
 // registers. **Sizing by `capture_count * 2` alone overflows the array**, since libregexp writes its
 // backreference registers into the same block.
-extern "lre_get_alloc_count" alloc_count(bc: *u8) -> i32
+extern "lre_get_alloc_count" alloc_count(bc: *const u8) -> i32
 
 // Groups including group 0, so a pattern with two groups answers 3.
-extern "lre_get_capture_count" capture_count(bc: *u8) -> i32
+extern "lre_get_capture_count" capture_count(bc: *const u8) -> i32
 
 // The flags the pattern was compiled with, read back out of the bytecode header.
-extern "lre_get_flags" flags_of(bc: *u8) -> i32
+extern "lre_get_flags" flags_of(bc: *const u8) -> i32
 
 // A block of `capture_count - 1` NUL-terminated UTF-8 names, one per group from 1 upwards, an
 // unnamed group contributing an empty one -- or null when the pattern declared no names at all.
 // Each name is followed by `GROUP_NAME_TRAILER_LEN` bytes rather than one.
-extern "lre_get_groupnames" groupnames(bc: *u8) -> *u8
+extern "lre_get_groupnames" groupnames(bc: *const u8) -> *u8
 
 // ## Matching
 //
@@ -119,7 +119,7 @@ extern "lre_get_groupnames" groupnames(bc: *u8) -> *u8
 // caller never passes 2.
 //
 // Answers 1 for a match, 0 for none, and a negative `RET_` otherwise.
-extern "sysl_lre_exec" exec(capture: **u8, bc: *u8, cbuf: *u8, cindex: i32, clen: i32, cbuf_type: i32, b: *Budget) -> i32
+extern "sysl_lre_exec" exec(capture: **u8, bc: *const u8, cbuf: *const u8, cindex: i32, clen: i32, cbuf_type: i32, b: *Budget) -> i32
 
 // Give the bytecode back to the allocator libregexp took it from.
 extern "sysl_lre_free_bytecode" free_bytecode(bc: *u8)
